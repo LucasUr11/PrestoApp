@@ -240,7 +240,11 @@ export const CrearPresupuesto = () => {
           <Text style={styles.tabIconActive}>●</Text>
           <Text style={styles.tabLabelActive}>Nuevo</Text>
         </Pressable>
-        <Pressable style={styles.tabItem} hitSlop={8}>
+        <Pressable 
+          onPress={() => router.push('/historial')}
+          style={styles.tabItem}
+          hitSlop={8}
+        >
           <Text style={styles.tabIcon}>○</Text>
           <Text style={styles.tabLabel}>Historial</Text>
         </Pressable>
