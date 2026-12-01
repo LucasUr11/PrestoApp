@@ -30,8 +30,9 @@ const HistorialScreen = () => {
                     <Text style={globalStyles.body}>Todavía no hay presupuestos</Text>
                 ) : (
                     presupuestos.map((p) => (
-                        <View
+                        <Pressable
                             key={p.id}
+                            onPress={() => router.push({ pathname: '/vista-previa', params: { id: p.id}})}
                             style={styles.tarjeta}
                         >
                             <View style={styles.fila}>
@@ -43,7 +44,7 @@ const HistorialScreen = () => {
                             <Text style={globalStyles.muted}>
                                 {p.descripcion} • {new Date(p.fecha).toLocaleDateString('es-AR')}
                             </Text>
-                        </View>
+                        </Pressable>
                     ))
                 )}
             </ScrollView>
