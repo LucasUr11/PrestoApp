@@ -235,26 +235,6 @@ export const CrearPresupuesto = () => {
         </View>
       </ScrollView>
 
-      <View style={styles.tabBar}>
-        <Pressable style={styles.tabItem} hitSlop={8}>
-          <Text style={styles.tabIconActive}>●</Text>
-          <Text style={styles.tabLabelActive}>Nuevo</Text>
-        </Pressable>
-        <Pressable 
-          onPress={() => router.push('/historial')}
-          style={styles.tabItem}
-          hitSlop={8}
-        >
-          <Text style={styles.tabIcon}>○</Text>
-          <Text style={styles.tabLabel}>Historial</Text>
-        </Pressable>
-        <Pressable style={styles.tabItem} hitSlop={8}>
-          <Text style={styles.tabIcon}>○</Text>
-          <Text style={styles.tabLabel}>Perfil</Text>
-        </Pressable>
-      </View>
-
-
       {/* MODALES.- */}
       <Modal
         visible={mostrarFormulario}
