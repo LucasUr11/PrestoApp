@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { FormularioCliente } from '@/components/FormularioCliente';
 import { Colors, Spacing } from '@/constants/theme';
 import { useClientes } from '@/context/ClientesContext';
 import { usePerfil } from '@/context/PerfilContext';
 import { globalStyles } from '@/styles/globalStyles';
-import { agregarCliente, crearCliente, DatosCliente } from '@/utils/clientes';
+import { agregarCliente, crearCliente, DatosCliente, quitarClientes } from '@/utils/clientes';
 import { Perfil } from '@/utils/perfil';
 
 const PerfilScreen = () => {
@@ -14,10 +14,27 @@ const PerfilScreen = () => {
   const { clientes, setClientes } = useClientes();
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
 
+  // Guardar clientes.-
   const guardarCliente = (datos: DatosCliente) => {
     setClientes((actuales) => agregarCliente(actuales, crearCliente(datos)));
     setMostrarFormulario(false);
   };
+
+  // Eliminar clientes.-
+  const confirmarEliminar = (id: string, nombre: string) => {
+    Alert.alert(
+      'Eliminar cliente',
+      `¿Querés eliminar a ${nombre}? Los presupuesto que hiciste no se borran.`,
+      [
+        { text: 'Eliminar', style: 'cancel' },
+        {
+          text: 'Eliminar',
+          style: 'destructive',
+          onPress: () => setClientes((actuales) => quitarClientes(actuales, id)),
+        },
+      ]
+    );
+  }
 
   const cambiarCampo = (campo: keyof Perfil, texto: string) => {
     setPerfil((actuales) => ({ ...actuales, [campo]: texto }));
@@ -97,10 +114,18 @@ const PerfilScreen = () => {
                 key={cliente.id}
                 style={styles.tarjetaCliente}
               >
-                <Text style={globalStyles.body}>{cliente.nombreApellido}</Text>
-                {cliente.empresa !== '' && (
-                  <Text style={globalStyles.muted}>{cliente.empresa}</Text>
-                )}
+                <View style={styles.datosCliente}>
+                  <Text style={globalStyles.body}>{cliente.nombreApellido}</Text>
+                  {cliente.empresa !== '' && (
+                    <Text style={globalStyles.muted}>{cliente.empresa}</Text>
+                  )}
+                </View>
+                <Pressable
+                  onPress={() => confirmarEliminar(cliente.id, cliente.nombreApellido)}
+                  hitSlop={8}
+                >
+                  <Text style={globalStyles.linkButtonText}>Eliminar</Text>
+                </Pressable>
               </View>
             ))
           )}
@@ -147,6 +172,13 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
     borderRadius: 16,
     padding: Spacing.lg,
+    gap: Spacing.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  datosCliente: {
+    flex: 1,
     gap: Spacing.xs,
   },
 });
