@@ -6,17 +6,33 @@ import { Colors, Spacing } from '@/constants/theme';
 import { useClientes } from '@/context/ClientesContext';
 import { usePerfil } from '@/context/PerfilContext';
 import { globalStyles } from '@/styles/globalStyles';
-import { agregarCliente, crearCliente, DatosCliente, quitarClientes } from '@/utils/clientes';
+import { actualizarCliente, agregarCliente, Cliente, crearCliente, DatosCliente, quitarClientes } from '@/utils/clientes';
 import { Perfil } from '@/utils/perfil';
 
 const PerfilScreen = () => {
   const { perfil, setPerfil } = usePerfil();
   const { clientes, setClientes } = useClientes();
+
+  // Guarda a quien se está editando o 'null' si se está creanodo uno nuevo.-
+  const [clienteEnEdicion, setClienteEnEdicion] = useState<Cliente | null>(null)
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
 
-  // Guardar clientes.-
+  const abrirNuevo = () => {
+    setClienteEnEdicion(null);
+    setMostrarFormulario(true);
+  };
+
+  const abrirEdicion = (cliente: Cliente) => {
+    setClienteEnEdicion(cliente);
+    setMostrarFormulario(true);
+  };
+
   const guardarCliente = (datos: DatosCliente) => {
-    setClientes((actuales) => agregarCliente(actuales, crearCliente(datos)));
+    if (clienteEnEdicion) {
+      setClientes((actuales) => actualizarCliente(actuales, clienteEnEdicion.id, datos));
+    } else {
+      setClientes((actuales) => agregarCliente(actuales, crearCliente(datos)));
+    }
     setMostrarFormulario(false);
   };
 
@@ -100,7 +116,7 @@ const PerfilScreen = () => {
           </View>
 
           <Pressable
-            onPress={() => setMostrarFormulario(true)}
+            onPress={() => abrirNuevo()}
             style={globalStyles.primaryButton}
           >
             <Text style={globalStyles.primaryButtonText}>+ Agregar cliente</Text>
@@ -120,12 +136,15 @@ const PerfilScreen = () => {
                     <Text style={globalStyles.muted}>{cliente.empresa}</Text>
                   )}
                 </View>
-                <Pressable
-                  onPress={() => confirmarEliminar(cliente.id, cliente.nombreApellido)}
-                  hitSlop={8}
-                >
-                  <Text style={globalStyles.linkButtonText}>Eliminar</Text>
-                </Pressable>
+
+                <View style={styles.acciones}>
+                  <Pressable onPress={() => abrirEdicion(cliente)} hitSlop={8}>
+                    <Text style={globalStyles.linkButtonText}>Editar</Text>
+                  </Pressable>
+                  <Pressable onPress={() => confirmarEliminar(cliente.id, cliente.nombreApellido)} hitSlop={8}>
+                    <Text style={globalStyles.linkButtonText}>Eliminar</Text>
+                  </Pressable>
+                </View>
               </View>
             ))
           )}
@@ -139,6 +158,7 @@ const PerfilScreen = () => {
         onRequestClose={() => setMostrarFormulario(false)}
       >
         <FormularioCliente
+          inicial={clienteEnEdicion ?? undefined}
           onGuardar={guardarCliente}
           onCancelar={() => setMostrarFormulario(false)}
         />
@@ -180,6 +200,10 @@ const styles = StyleSheet.create({
   datosCliente: {
     flex: 1,
     gap: Spacing.xs,
+  },
+  acciones: {
+    flexDirection: 'row',
+    gap: Spacing.lg,
   },
 });
 

@@ -8,6 +8,7 @@ import { DatosCliente, nombreValido } from '@/utils/clientes';
 type Prop = {
   onGuardar: (datos: DatosCliente) => void;
   onCancelar: () => void;
+  inicial?: DatosCliente,
 };
 
 const DATOS_VACIOS: DatosCliente = {
@@ -18,8 +19,8 @@ const DATOS_VACIOS: DatosCliente = {
   notas: '',
 };
 
-export const FormularioCliente = ({ onGuardar, onCancelar }: Prop) => {
-  const [datos, setDatos] = useState<DatosCliente>(DATOS_VACIOS);
+export const FormularioCliente = ({ onGuardar, onCancelar, inicial }: Prop) => {
+  const [datos, setDatos] = useState<DatosCliente>(inicial || DATOS_VACIOS);
   const [mostrarError, setMostrarError] = useState(false);
 
   const cambiarCampo = (campo: keyof DatosCliente, texto: string) => {
@@ -38,7 +39,7 @@ export const FormularioCliente = ({ onGuardar, onCancelar }: Prop) => {
   return (
     <View style={globalStyles.modalScreen}>
       <View style={globalStyles.modalHeader}>
-        <Text style={globalStyles.title}>Nuevo cliente</Text>
+        <Text style={globalStyles.title}>{inicial ? 'Editar cliente' : 'Nuevo cliente'}</Text>
         <Text style={globalStyles.subtitle}>Completá los datos para guardarlo en el historial</Text>
       </View>
 

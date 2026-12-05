@@ -32,3 +32,23 @@ export const agregarCliente = (clientes: Cliente[], cliente: Cliente): Cliente[]
 // Eliminar clientes.-
 export const quitarClientes = (clientes: Cliente[], id: string): Cliente[] =>
     clientes.filter((cliente) => cliente.id !== id);
+
+// Editar cliente
+
+export const actualizarCliente = (
+    clientes: Cliente[],
+    id: string,
+    datos: DatosCliente
+): Cliente[] => 
+    clientes.map((cliente) => 
+        cliente.id === id
+            ? {
+                id,
+                nombreApellido: datos.nombreApellido.trim(),
+                empresa: datos.empresa.trim(),
+                mail: datos.mail.trim(),
+                telefono: datos.telefono.trim(),
+                notas: datos.notas.trim(),
+            }
+            : cliente
+    );
