@@ -47,6 +47,23 @@ const PerfilScreen = () => {
             />
           </View>
         </View>
+
+        <View style={globalStyles.card}>
+          <View style={styles.field}>
+            <Text style={globalStyles.label}>Mensaje favorito</Text>
+            <TextInput
+              value={perfil.mensajeFavorito}
+              onChangeText={(t) => cambiarCampo('mensajeFavorito', t)}
+              multiline
+              placeholder="Ej: Hola, te paso el presupuesto que hablamos."
+              placeholderTextColor={Colors.placeholder}
+              style={[globalStyles.textInput, styles.mensaje]}
+            />
+            <Text style={globalStyles.muted}>
+              Es el texto que acompaña al presupuesto cuando lo enviás.
+            </Text>
+          </View>
+        </View>
       </ScrollView>
     </View>
   )
@@ -58,6 +75,10 @@ const styles = StyleSheet.create({
   },
   field: {
     gap: Spacing.sm,
+  },
+  mensaje: {
+    minHeight: 80,
+    textAlignVertical: 'top',
   },
 });
 
