@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Colors, FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
 import { globalStyles } from '@/styles/globalStyles';
 
 import { useClientes } from '@/context/ClientesContext';
+import { usePerfil } from '@/context/PerfilContext';
 import { calculoItemsExtra, ItemExtra } from '@/utils/calculoItemsExtra';
 import { calculoPorTrabajo, CampoTexto, Complejidad, DatosPorTrabajo } from '@/utils/calculoPorTrabajo';
 import { agregarCliente, crearCliente, DatosCliente } from '@/utils/clientes';
@@ -47,6 +48,7 @@ export const CrearPresupuesto = () => {
   const { clientes, setClientes } = useClientes();
   const { setPresupuestos } = usePresupuestos();
   const { tipoTrabajos } = useTipoTrabajos();
+  const { perfil} = usePerfil();
 
   /* 
       ///////////////// ESTADOS /////////////////
@@ -63,6 +65,14 @@ export const CrearPresupuesto = () => {
 
   // Estados para calcular el precio por hora.-
   const [datosHoras, setDatosHoras] = useState<DatosHoras>(DATOS_HORAS_VACIO);
+
+  // El efecto actua cuando cambia 'perfil.tarifaHora', incluye el momento en el que termina de cargarse al abrir la app.-
+  useEffect(() => {
+    if (perfil.tarifaHora === '') return
+    setDatosHoras((actuales) =>
+      actuales.tarifa === '' ? {...actuales, tarifa: perfil.tarifaHora} : actuales
+    );
+  }, [perfil.tarifaHora]);
 
   // Estados para calcular el precio por tipo de trabajo.-
   const [datosPorTrabajo, setDatosPorTrabajo] = useState<DatosPorTrabajo>(DATOS_POR_TRABAJO_VACIOS);
