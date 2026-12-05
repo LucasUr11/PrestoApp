@@ -122,7 +122,7 @@ export const CrearPresupuesto = () => {
   const total = (modo === 'horas' ? totalHoras : totalTrabajo) + calculoItemsExtra(items);
 
   // Convierte a 'String' y a moneda local el precio total.-
-  const aString: string = convertirAString(total, perfil.moneda);
+  const aString: string = convertirAString(total);
 
   // Generar el presupuesto.-
   const generarPresupuesto = () => {
