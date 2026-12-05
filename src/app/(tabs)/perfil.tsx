@@ -1,12 +1,23 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { FormularioCliente } from '@/components/FormularioCliente';
 import { Colors, Spacing } from '@/constants/theme';
+import { useClientes } from '@/context/ClientesContext';
 import { usePerfil } from '@/context/PerfilContext';
 import { globalStyles } from '@/styles/globalStyles';
+import { agregarCliente, crearCliente, DatosCliente } from '@/utils/clientes';
 import { Perfil } from '@/utils/perfil';
 
 const PerfilScreen = () => {
   const { perfil, setPerfil } = usePerfil();
+  const { clientes, setClientes } = useClientes();
+  const [mostrarFormulario, setMostrarFormulario] = useState(false);
+
+  const guardarCliente = (datos: DatosCliente) => {
+    setClientes((actuales) => agregarCliente(actuales, crearCliente(datos)));
+    setMostrarFormulario(false);
+  };
 
   const cambiarCampo = (campo: keyof Perfil, texto: string) => {
     setPerfil((actuales) => ({ ...actuales, [campo]: texto }));
@@ -64,7 +75,49 @@ const PerfilScreen = () => {
             </Text>
           </View>
         </View>
+
+        <View style={styles.seccionClientes}>
+          <View style={styles.filaTitulo}>
+            <Text style={globalStyles.sectionTitle}>Clientes</Text>
+            <Text style={globalStyles.muted}>{clientes.length} en total</Text>
+          </View>
+
+          <Pressable
+            onPress={() => setMostrarFormulario(true)}
+            style={globalStyles.primaryButton}
+          >
+            <Text style={globalStyles.primaryButtonText}>+ Agregar cliente</Text>
+          </Pressable>
+
+          {clientes.length === 0 ? (
+            <Text style={globalStyles.body}>Todavia no hay clientes</Text>
+          ) : (
+            clientes.map((cliente) => (
+              <View
+                key={cliente.id}
+                style={styles.tarjetaCliente}
+              >
+                <Text style={globalStyles.body}>{cliente.nombreApellido}</Text>
+                {cliente.empresa !== '' && (
+                  <Text style={globalStyles.muted}>{cliente.empresa}</Text>
+                )}
+              </View>
+            ))
+          )}
+        </View>
       </ScrollView>
+
+      <Modal
+        visible={mostrarFormulario}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setMostrarFormulario(false)}
+      >
+        <FormularioCliente
+          onGuardar={guardarCliente}
+          onCancelar={() => setMostrarFormulario(false)}
+        />
+      </Modal>
     </View>
   )
 };
@@ -79,6 +132,22 @@ const styles = StyleSheet.create({
   mensaje: {
     minHeight: 80,
     textAlignVertical: 'top',
+  },
+  seccionClientes: {
+    gap: Spacing.sm,
+  },
+  filaTitulo: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  tarjetaCliente: {
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 16,
+    padding: Spacing.lg,
+    gap: Spacing.xs,
   },
 });
 
