@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { FormularioCliente } from '@/components/FormularioCliente';
+import { SegmentedControl } from '@/components/SegmentedControl';
 import { Colors, Spacing } from '@/constants/theme';
 import { useClientes } from '@/context/ClientesContext';
 import { usePerfil } from '@/context/PerfilContext';
@@ -92,7 +93,24 @@ const PerfilScreen = () => {
           </View>
         </View>
 
+        {/* MONEDA + MENSAJE FAVORITO PARA ENVIAR.- */}
         <View style={globalStyles.card}>
+
+          {/* MONEDA.- */}
+          <View style={styles.field}>
+            <Text style={globalStyles.label}>Moneda</Text>
+            <SegmentedControl
+              options={[
+                { value: 'ARS', label: 'Pesos' },
+                { value: 'USD', label: 'Dólares' },
+                { value: 'EUR', label: 'Euros' },
+              ]}
+              value={perfil.moneda}
+              onChange={(m) => setPerfil((actuales) => ({ ...actuales, moneda: m }))}
+            />
+          </View>
+
+          {/* MENSAJE.- */}
           <View style={styles.field}>
             <Text style={globalStyles.label}>Mensaje favorito</Text>
             <TextInput
@@ -109,18 +127,13 @@ const PerfilScreen = () => {
           </View>
         </View>
 
+        {/* LISTA DE CLIENTES.- */}
         <View style={styles.seccionClientes}>
+
           <View style={styles.filaTitulo}>
             <Text style={globalStyles.sectionTitle}>Clientes</Text>
             <Text style={globalStyles.muted}>{clientes.length} en total</Text>
           </View>
-
-          <Pressable
-            onPress={() => abrirNuevo()}
-            style={globalStyles.primaryButton}
-          >
-            <Text style={globalStyles.primaryButtonText}>+ Agregar cliente</Text>
-          </Pressable>
 
           {clientes.length === 0 ? (
             <Text style={globalStyles.body}>Todavia no hay clientes</Text>
@@ -148,6 +161,14 @@ const PerfilScreen = () => {
               </View>
             ))
           )}
+
+          <Pressable
+            onPress={() => abrirNuevo()}
+            style={globalStyles.primaryButton}
+          >
+            <Text style={globalStyles.primaryButtonText}>+ Agregar cliente</Text>
+          </Pressable>
+
         </View>
       </ScrollView>
 
