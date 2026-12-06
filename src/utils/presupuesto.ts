@@ -12,6 +12,7 @@ export type Presupuesto = {
     itemExtra: ItemExtra[],
     total: number,
     notaPrivada: string,
+    nombreEstudio: string,
 };
 
 export type DatosPresupuesto = Omit<Presupuesto, 'id' | 'fecha'>;

@@ -1,7 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import { Colors, FontSize, FontWeight, Spacing } from "@/constants/theme";
-import { usePerfil } from "@/context/PerfilContext";
 import { globalStyles } from "@/styles/globalStyles";
 import { aNumero } from "@/utils/aNumber";
 import { calculoItemsExtra } from "@/utils/calculoItemsExtra";
@@ -16,14 +15,11 @@ export const DocumentoPresupuesto = ({ presupuesto }: Props) => {
     const extras = calculoItemsExtra(presupuesto.itemExtra);
     const importeBase = presupuesto.total - extras; // TOTAL menos los EXTRAS.-
     const fecha = new Date(presupuesto.fecha).toLocaleDateString('es-AR');
-    const { perfil } = usePerfil();
 
     return (
         <View style={styles.hoja}>
-            <View style={styles.fila}>
-                
-                {/* Luego este texto vendrá del perfil.-*/}
-                <Text style={styles.marca}>{perfil.nombreEstudio || 'Tu estudio'}</Text>
+            <View style={styles.fila}>                
+                <Text style={styles.marca}>{presupuesto.nombreEstudio || 'Tu estudio'}</Text>
                 <Text style={globalStyles.muted}>{fecha}</Text>
             </View>
 

@@ -135,6 +135,7 @@ export const CrearPresupuesto = () => {
       itemExtra: items,
       total,
       notaPrivada,
+      nombreEstudio: perfil.nombreEstudio,
     });
 
     setPresupuestos((actuales) => agregarPresupuesto(actuales, nuevo));
