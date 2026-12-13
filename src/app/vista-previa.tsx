@@ -1,10 +1,15 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { DocumentoPresupuesto } from '@/components/DocumentoPresupuesto';
 import { Colors, Spacing } from '@/constants/theme';
 import { usePresupuestos } from '@/context/PresupuestoContext';
 import { globalStyles } from '@/styles/globalStyles';
+
+import { crearPdf } from '@/utils/crearPdf';
+import { shareAsync } from 'expo-sharing';
+import { useState } from 'react';
+
 
 const VERDE_WHATSAPP = '#25D366';
 
@@ -13,12 +18,27 @@ const VistaPreviaScreen = () => {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { presupuestos } = usePresupuestos();
+  
   /*
     'useLocalSearchParams' lee la nota que manda la otra pantalla,
     el `id`, y con ese `id` se busca el el presupuesto en la lista.
   */
 
   const presupuesto = presupuestos.find((p) => p.id === id);
+  const [enviando, setEnviando] = useState(false);
+
+  const enviar = async () => {
+    if (!presupuesto || enviando) return;
+    setEnviando(true);
+    try {
+      const uri = await crearPdf(presupuesto);
+      await shareAsync(uri, { UTI: '.pdf', mimeType: 'application/pdf' });
+    } catch {
+      Alert.alert('No se pudo generar el PDF', 'Probá de nuevo en unos segundos.');
+    } finally {
+      setEnviando(false);
+    }
+  }
 
   return (
     <View style={globalStyles.screen}>
@@ -52,8 +72,11 @@ const VistaPreviaScreen = () => {
           <Pressable style={[globalStyles.primaryButton, styles.botonEnviar, styles.botonWhatsApp]}>
             <Text style={globalStyles.primaryButtonText}>WhatsApp</Text>
           </Pressable>
-          <Pressable style={[globalStyles.primaryButton, styles.botonEnviar]}>
-            <Text style={globalStyles.primaryButtonText}>Enviar</Text>
+          <Pressable 
+            onPress={enviar}
+            style={[globalStyles.primaryButton, styles.botonEnviar]}
+          >
+            <Text style={globalStyles.primaryButtonText}>{enviando ? 'Generando...' : 'Enviar'}</Text>
           </Pressable>
         </View>
 

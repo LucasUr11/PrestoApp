@@ -1,0 +1,14 @@
+import * as Print from 'expo-print';
+
+import { Presupuesto } from './presupuesto';
+import { armarHtml } from './presupuestoHtml';
+
+// Convierte el presupuesto en un archivo PDF y devuelve donde quedó guardado.-
+export const crearPdf = async (presupuesto: Presupuesto): Promise<string> => {
+    const { uri } = await Print.printToFileAsync({
+        html: armarHtml(presupuesto),
+        width:595,
+        height: 842,
+    })
+    return uri;
+};
