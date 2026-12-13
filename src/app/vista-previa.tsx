@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { DocumentoPresupuesto } from '@/components/DocumentoPresupuesto';
 import { Colors, Spacing } from '@/constants/theme';
@@ -10,6 +10,8 @@ import { crearPdf } from '@/utils/crearPdf';
 import { shareAsync } from 'expo-sharing';
 import { useState } from 'react';
 
+import { usePerfil } from '@/context/PerfilContext';
+import * as Clipboard from 'expo-clipboard';
 
 const VERDE_WHATSAPP = '#25D366';
 
@@ -26,11 +28,14 @@ const VistaPreviaScreen = () => {
 
   const presupuesto = presupuestos.find((p) => p.id === id);
   const [enviando, setEnviando] = useState(false);
+  const { perfil } = usePerfil()
+  const [mensaje, setMensaje] = useState(perfil.mensajeFavorito);
 
   const enviar = async () => {
     if (!presupuesto || enviando) return;
     setEnviando(true);
     try {
+      await Clipboard.setStringAsync(mensaje);
       const uri = await crearPdf(presupuesto);
       await shareAsync(uri, { UTI: '.pdf', mimeType: 'application/pdf' });
     } catch {
@@ -46,6 +51,8 @@ const VistaPreviaScreen = () => {
         style={styles.scroll}
         contentContainerStyle={[globalStyles.screenContent, styles.content]}
         showsVerticalScrollIndicator={false}
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
       >
         {/* Barra superior.- */}
         <View style={styles.barra}>
@@ -64,6 +71,23 @@ const VistaPreviaScreen = () => {
         ) : (
           <Text style={globalStyles.body}>No se encontró el presupuesto</Text>
         )}
+
+        {presupuesto && (
+          <View style={styles.campoMensaje}>
+            <Text style={globalStyles.label}>Mensaje para el cliente</Text>
+            <TextInput
+              value={mensaje}
+              onChangeText={setMensaje}
+              multiline
+              placeholder="Escribí un mensaje"
+              placeholderTextColor={Colors.placeholder}
+              style={[globalStyles.textInput, styles.mensaje]}
+            />
+            <Text style={globalStyles.muted}>
+              Se copia solo al tocar Enviar: pegalo en el chat junto al PDF.
+            </Text>
+          </View>
+        )}
       </ScrollView>
 
       {/* Acciones.- */}
@@ -72,7 +96,7 @@ const VistaPreviaScreen = () => {
           <Pressable style={[globalStyles.primaryButton, styles.botonEnviar, styles.botonWhatsApp]}>
             <Text style={globalStyles.primaryButtonText}>WhatsApp</Text>
           </Pressable>
-          <Pressable 
+          <Pressable
             onPress={enviar}
             style={[globalStyles.primaryButton, styles.botonEnviar]}
           >
@@ -81,12 +105,12 @@ const VistaPreviaScreen = () => {
         </View>
 
         <Pressable
-          onPress={() =>router.dismissAll()}
+          onPress={() => router.dismissAll()}
           style={[globalStyles.pillButton, styles.botonListo]}
         >
           <Text style={globalStyles.pillButtonText}>Listo</Text>
         </Pressable>
-        
+
       </View>
     </View>
   );
@@ -128,5 +152,12 @@ const styles = StyleSheet.create({
   },
   botonListo: {
     alignItems: 'center',
+  },
+  campoMensaje: {
+    gap: Spacing.sm,
+  },
+  mensaje: {
+    minHeight: 80,
+    textAlignVertical: 'top',
   },
 });
