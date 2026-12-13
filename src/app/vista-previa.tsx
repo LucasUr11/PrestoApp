@@ -13,14 +13,12 @@ import { useState } from 'react';
 import { usePerfil } from '@/context/PerfilContext';
 import * as Clipboard from 'expo-clipboard';
 
-const VERDE_WHATSAPP = '#25D366';
-
 const VistaPreviaScreen = () => {
 
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { presupuestos } = usePresupuestos();
-  
+
   /*
     'useLocalSearchParams' lee la nota que manda la otra pantalla,
     el `id`, y con ese `id` se busca el el presupuesto en la lista.
@@ -93,24 +91,22 @@ const VistaPreviaScreen = () => {
       {/* Acciones.- */}
       <View style={styles.acciones}>
         <View style={styles.filaEnviar}>
-          <Pressable style={[globalStyles.primaryButton, styles.botonEnviar, styles.botonWhatsApp]}>
-            <Text style={globalStyles.primaryButtonText}>WhatsApp</Text>
+
+          <Pressable
+            onPress={() => router.dismissAll()}
+            style={[globalStyles.pillButton, styles.botonAcciones]}
+          >
+            <Text style={globalStyles.pillButtonText}>Listo</Text>
           </Pressable>
+
           <Pressable
             onPress={enviar}
-            style={[globalStyles.primaryButton, styles.botonEnviar]}
+            style={[globalStyles.primaryButton, styles.botonAcciones]}
           >
             <Text style={globalStyles.primaryButtonText}>{enviando ? 'Generando...' : 'Enviar'}</Text>
           </Pressable>
+
         </View>
-
-        <Pressable
-          onPress={() => router.dismissAll()}
-          style={[globalStyles.pillButton, styles.botonListo]}
-        >
-          <Text style={globalStyles.pillButtonText}>Listo</Text>
-        </Pressable>
-
       </View>
     </View>
   );
@@ -143,14 +139,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: Spacing.sm,
   },
-  botonEnviar: {
+  botonAcciones: {
     flex: 1,
-    alignItems: 'center',
-  },
-  botonWhatsApp: {
-    backgroundColor: VERDE_WHATSAPP,
-  },
-  botonListo: {
     alignItems: 'center',
   },
   campoMensaje: {

@@ -1,5 +1,7 @@
+import { File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';
 
+import { nombreArchivoPdf } from './nombreArchivo';
 import { Presupuesto } from './presupuesto';
 import { armarHtml } from './presupuestoHtml';
 
@@ -9,6 +11,12 @@ export const crearPdf = async (presupuesto: Presupuesto): Promise<string> => {
         html: armarHtml(presupuesto),
         width:595,
         height: 842,
-    })
-    return uri;
+    });
+
+    const origen = new File(uri);
+    const destino = new File(Paths.cache, nombreArchivoPdf(presupuesto));
+    if (destino.exists) destino.delete();
+    await origen.copy(destino);
+
+    return destino.uri;
 };
