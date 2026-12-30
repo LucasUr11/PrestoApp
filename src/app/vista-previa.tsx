@@ -16,8 +16,8 @@ import * as Clipboard from 'expo-clipboard';
 const VistaPreviaScreen = () => {
 
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const { presupuestos } = usePresupuestos();
+  const { id, nuevo } = useLocalSearchParams<{ id: string; nuevo?: string }>();
+  const { presupuestos, reiniciarFormulario } = usePresupuestos();
 
   /*
     'useLocalSearchParams' lee la nota que manda la otra pantalla,
@@ -43,6 +43,11 @@ const VistaPreviaScreen = () => {
     }
   }
 
+  const terminar = () => {
+    if (nuevo === '1') reiniciarFormulario();
+    router.dismissAll();
+  }
+
   return (
     <View style={globalStyles.screen}>
       <ScrollView
@@ -58,7 +63,9 @@ const VistaPreviaScreen = () => {
             onPress={() => router.back()}
             style={globalStyles.pillButton}
           >
-            <Text style={globalStyles.pillButtonText}>‹ Editar</Text>
+            <Text style={globalStyles.pillButtonText}>
+              {nuevo === '1' ? '‹ Editar' : '‹ Volver'}
+            </Text>
           </Pressable>
           <Text style={globalStyles.sectionTitle}>Presupuesto listo</Text>
         </View>
@@ -93,10 +100,14 @@ const VistaPreviaScreen = () => {
         <View style={styles.filaEnviar}>
 
           <Pressable
-            onPress={() => router.dismissAll()}
+            onPress={terminar}
             style={[globalStyles.pillButton, styles.botonAcciones]}
           >
-            <Text style={globalStyles.pillButtonText}>Listo</Text>
+            <Text
+              style={globalStyles.pillButtonText}
+            >
+              Listo
+            </Text>
           </Pressable>
 
           <Pressable

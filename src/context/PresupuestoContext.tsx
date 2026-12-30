@@ -5,6 +5,8 @@ import { createContext, Dispatch, ReactNode, SetStateAction, useContext, useEffe
 type PresupuestoContextType = {
     presupuestos: Presupuesto[],
     setPresupuestos: Dispatch<SetStateAction<Presupuesto[]>>
+    reinicios: number,
+    reiniciarFormulario: () => void,
 };
 
 const CLAVE = 'presto:presupuestos';
@@ -14,6 +16,8 @@ const PresupuestoContext = createContext<PresupuestoContextType | null>(null);
 export const PresupuestoProvider = ({ children }: { children: ReactNode}) => {
     const [presupuestos, setPresupuestos] = useState<Presupuesto[]>([]);
     const [cargado, setCargado] = useState(false);
+    const [reinicios, setReinicios] = useState(0);
+    const reiniciarFormulario = () => setReinicios((n) => n + 1)
 
     useEffect(() => {
         leerDatos<Presupuesto[]>(CLAVE).then((guardados) => {
@@ -27,7 +31,7 @@ export const PresupuestoProvider = ({ children }: { children: ReactNode}) => {
     }, [presupuestos, cargado]);
 
     return (
-        <PresupuestoContext value={{ presupuestos, setPresupuestos}}>
+        <PresupuestoContext value={{ presupuestos, setPresupuestos, reinicios, reiniciarFormulario}}>
             {children}
         </PresupuestoContext>
     )

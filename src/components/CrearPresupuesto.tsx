@@ -139,7 +139,7 @@ export const CrearPresupuesto = () => {
     });
 
     setPresupuestos((actuales) => agregarPresupuesto(actuales, nuevo));
-    router.push({ pathname: '/vista-previa', params: {id: nuevo.id}});
+    router.push({ pathname: '/vista-previa', params: {id: nuevo.id, nuevo: '1'}});
   }
 
   return (
