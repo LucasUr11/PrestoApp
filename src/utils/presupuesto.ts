@@ -29,3 +29,7 @@ export const armarPresupuesto = (datos: DatosPresupuesto): Presupuesto => ({
 // Función para agregar el presupuesto al historial.-
 export const agregarPresupuesto = (lista: Presupuesto[], nuevo: Presupuesto): Presupuesto[] => 
 [nuevo, ...lista]; // Del más actual al más antiguo.-
+
+// Funcion para reemplazar el presupuesto.-
+export const reemplazarPresupuesto = (lista: Presupuesto[], actualizado: Presupuesto): Presupuesto[] =>
+    lista.map((p) => (p.id === actualizado.id ? actualizado : p))

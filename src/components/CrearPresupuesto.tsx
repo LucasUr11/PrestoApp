@@ -11,7 +11,7 @@ import { calculoPorTrabajo, CampoTexto, Complejidad, DatosPorTrabajo } from '@/u
 import { agregarCliente, crearCliente, DatosCliente } from '@/utils/clientes';
 import { convertirAString } from '@/utils/convertirAString';
 import { calculoPorHoras, DatosHoras } from '@/utils/FuncionesPorHoras';
-import { Modo } from '@/utils/presupuesto';
+import { Modo, reemplazarPresupuesto } from '@/utils/presupuesto';
 import { useRouter } from 'expo-router';
 import { CalculoPorHoras } from './CalculoPorHoras';
 import { CalculoPorTrabajo } from './CalculoPorTrabajo';
@@ -48,7 +48,7 @@ export const CrearPresupuesto = () => {
   const { clientes, setClientes } = useClientes();
   const { setPresupuestos } = usePresupuestos();
   const { tipoTrabajos } = useTipoTrabajos();
-  const { perfil} = usePerfil();
+  const { perfil } = usePerfil();
 
   /* 
       ///////////////// ESTADOS /////////////////
@@ -66,11 +66,14 @@ export const CrearPresupuesto = () => {
   // Estados para calcular el precio por hora.-
   const [datosHoras, setDatosHoras] = useState<DatosHoras>(DATOS_HORAS_VACIO);
 
+  // Estado para reemplazar el presupuesto.-
+  const [presupuestoId, setPresupuestoId] = useState<string | null>(null);
+
   // El efecto actua cuando cambia 'perfil.tarifaHora', incluye el momento en el que termina de cargarse al abrir la app.-
   useEffect(() => {
     if (perfil.tarifaHora === '') return
     setDatosHoras((actuales) =>
-      actuales.tarifa === '' ? {...actuales, tarifa: perfil.tarifaHora} : actuales
+      actuales.tarifa === '' ? { ...actuales, tarifa: perfil.tarifaHora } : actuales
     );
   }, [perfil.tarifaHora]);
 
@@ -128,7 +131,7 @@ export const CrearPresupuesto = () => {
   const generarPresupuesto = () => {
     const tipoElegido = tipoTrabajos.find((t) => t.id === tipoTrabajoId);
 
-    const nuevo = armarPresupuesto({
+    const armado = armarPresupuesto({
       cliente: clienteElegido ?? null, // '??' convierte el 'undefined' en 'null'.-
       modo,
       descripcion: modo === 'horas' ? 'Trabajo por horas' : (tipoElegido?.nombre ?? 'Trabajo por tipo'),
@@ -138,8 +141,16 @@ export const CrearPresupuesto = () => {
       nombreEstudio: perfil.nombreEstudio,
     });
 
-    setPresupuestos((actuales) => agregarPresupuesto(actuales, nuevo));
-    router.push({ pathname: '/vista-previa', params: {id: nuevo.id, nuevo: '1'}});
+    // Si este formulario ya generó un presupuesto, se actualiza ese; si no, se agrega uno nuevo.-
+    const presupuesto = presupuestoId ? { ...armado, id: presupuestoId } : armado;
+
+    setPresupuestos((actuales) =>
+      presupuestoId
+        ? reemplazarPresupuesto(actuales, presupuesto)
+        : agregarPresupuesto(actuales, presupuesto)
+    );
+    setPresupuestoId(presupuesto.id);
+    router.push({ pathname: '/vista-previa', params: { id: presupuesto.id, nuevo: '1' } });
   }
 
   return (
