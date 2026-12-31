@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Colors, FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
 import { globalStyles } from '@/styles/globalStyles';
@@ -11,7 +11,7 @@ import { calculoPorTrabajo, CampoTexto, Complejidad, DatosPorTrabajo } from '@/u
 import { agregarCliente, crearCliente, DatosCliente } from '@/utils/clientes';
 import { convertirAString } from '@/utils/convertirAString';
 import { calculoPorHoras, DatosHoras } from '@/utils/FuncionesPorHoras';
-import { Modo, reemplazarPresupuesto } from '@/utils/presupuesto';
+import { Modo, reemplazarPresupuesto, revisarPresupuesto } from '@/utils/presupuesto';
 import { useRouter } from 'expo-router';
 import { CalculoPorHoras } from './CalculoPorHoras';
 import { CalculoPorTrabajo } from './CalculoPorTrabajo';
@@ -153,6 +153,26 @@ export const CrearPresupuesto = () => {
     router.push({ pathname: '/vista-previa', params: { id: presupuesto.id, nuevo: '1' } });
   }
 
+  // Función para bloquear el presupuesto si falta algo.-
+  const alTocarGenerar = () => {
+    const aviso = revisarPresupuesto(total, clienteElegido !== undefined);
+
+    if (!aviso) {
+      generarPresupuesto();
+      return;
+    }
+
+    if (aviso.bloquea) {
+      Alert.alert(aviso.titulo, aviso.mensaje);
+      return;
+    }
+
+    Alert.alert(aviso.titulo, aviso.mensaje, [
+      { text: 'Revisar', style: 'cancel' },
+      { text: 'Generar igual', onPress: generarPresupuesto },
+    ]);
+  };
+
   return (
     <View style={globalStyles.screen}>
       <ScrollView
@@ -245,7 +265,7 @@ export const CrearPresupuesto = () => {
               <Text style={styles.totalAmount}>{aString}</Text>
             </View>
             <Pressable
-              onPress={generarPresupuesto}
+              onPress={alTocarGenerar}
               style={({ pressed }) => [
                 globalStyles.primaryButton,
                 pressed && globalStyles.primaryButtonPressed,

@@ -32,4 +32,30 @@ export const agregarPresupuesto = (lista: Presupuesto[], nuevo: Presupuesto): Pr
 
 // Funcion para reemplazar el presupuesto.-
 export const reemplazarPresupuesto = (lista: Presupuesto[], actualizado: Presupuesto): Presupuesto[] =>
-    lista.map((p) => (p.id === actualizado.id ? actualizado : p))
+    lista.map((p) => (p.id === actualizado.id ? actualizado : p));
+
+// Función para que no se pueda enviar presupuestos con total en 0.-
+export type Aviso = {
+    titulo: string,
+    mensaje: string,
+    bloquea: boolean,
+};
+
+// Revisa si algo falta antes de generar; devuelve null si está todo bien.-
+export const revisarPresupuesto = (total: number, hayCliente: boolean): Aviso | null => {
+    if (total <= 0) {
+        return {
+            titulo: 'El total está en cero',
+            mensaje: 'Cargá la tarifa y las horas, o el precio base, antes de generar el presupuesto.',
+            bloquea: true,
+        };
+    }
+    if (!hayCliente) {
+        return {
+            titulo: 'No elegiste cliente',
+            mensaje: 'El presupuesto va a salir como "Sin cliente". ¿Querés generarlo igual?',
+            bloquea: false,
+        };
+    }
+    return null;
+};
