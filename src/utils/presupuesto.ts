@@ -1,7 +1,16 @@
 import { ItemExtra } from "./calculoItemsExtra";
+import { DatosPorTrabajo } from "./calculoPorTrabajo";
 import { Cliente } from "./clientes";
+import { DatosHoras } from "./FuncionesPorHoras";
 
 export type Modo = 'horas' | 'trabajo';
+
+export type FormularioGuardado = {
+    datosHoras: DatosHoras,
+    datosPorTrabajo: DatosPorTrabajo,
+    tipoTrabajoId: string | null,
+    items: ItemExtra[],
+}
 
 export type Presupuesto = {
     id: string,
@@ -13,6 +22,7 @@ export type Presupuesto = {
     total: number,
     notaPrivada: string,
     nombreEstudio: string,
+    formulario?: FormularioGuardado,
 };
 
 export type DatosPresupuesto = Omit<Presupuesto, 'id' | 'fecha'>;

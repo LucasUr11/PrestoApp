@@ -139,6 +139,7 @@ export const CrearPresupuesto = () => {
       total,
       notaPrivada,
       nombreEstudio: perfil.nombreEstudio,
+      formulario: { datosHoras, datosPorTrabajo, tipoTrabajoId, items },
     });
 
     // Si este formulario ya generó un presupuesto, se actualiza ese; si no, se agrega uno nuevo.-
@@ -152,6 +153,7 @@ export const CrearPresupuesto = () => {
     setPresupuestoId(presupuesto.id);
     router.push({ pathname: '/vista-previa', params: { id: presupuesto.id, nuevo: '1' } });
   }
+
 
   // Función para bloquear el presupuesto si falta algo.-
   const alTocarGenerar = () => {
