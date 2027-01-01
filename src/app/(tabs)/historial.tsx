@@ -10,6 +10,11 @@ const HistorialScreen = () => {
     const router = useRouter();
     const { presupuestos, editarPresupuesto } = usePresupuestos();
 
+    const editar = (id: string) => {
+        editarPresupuesto(id);
+        router.navigate('/');
+    };
+
     return (
         <View style={globalStyles.screen}>
             <ScrollView
@@ -32,10 +37,6 @@ const HistorialScreen = () => {
                     presupuestos.map((p) => (
                         <Pressable
                             key={p.id}
-                            onLongPress={() => {
-                                editarPresupuesto(p.id);
-                                router.navigate('/');
-                            }}
                             style={styles.tarjeta}
                         >
                             <View style={styles.fila}>
@@ -47,6 +48,12 @@ const HistorialScreen = () => {
                             <Text style={globalStyles.muted}>
                                 {p.descripcion} • {new Date(p.fecha).toLocaleDateString('es-AR')}
                             </Text>
+                            
+                            {p.formulario !== undefined && (
+                                <Pressable onPress={() => editar(p.id)} hitSlop={8}>
+                                    <Text style={globalStyles.linkButtonText}>Editar</Text>
+                                </Pressable>
+                            )}
                         </Pressable>
                     ))
                 )}

@@ -50,7 +50,7 @@ export const CrearPresupuesto = ({ inicial }: Props) => {
 
   const formulario = inicial?.formulario;
   const { clientes, setClientes } = useClientes();
-  const { setPresupuestos } = usePresupuestos();
+  const { setPresupuestos, reiniciarFormulario } = usePresupuestos();
   const { tipoTrabajos } = useTipoTrabajos();
   const { perfil } = usePerfil();
 
@@ -105,8 +105,9 @@ export const CrearPresupuesto = ({ inicial }: Props) => {
     setMostrarFormulario(false);
   };
 
-  // Toma el cliente elegido y lo muestrá en la pantalla.-
-  const clienteElegido = clientes.find((c) => c.id === clienteId);
+  // Si el cliente del presupuesto ya no está en la lista, se usa la copia que guardó.-
+  const clienteGuardado = inicial?.cliente?.id === clienteId ? (inicial?.cliente ?? undefined) : undefined;
+  const clienteElegido = clientes.find((c) => c.id === clienteId) ?? clienteGuardado;
 
   // Función para calcular por hora.-
   const cambiarCamposHoras = (campo: keyof DatosHoras, texto: string) => {
@@ -158,6 +159,17 @@ export const CrearPresupuesto = ({ inicial }: Props) => {
     router.push({ pathname: '/vista-previa', params: { id: presupuesto.id, nuevo: '1' } });
   }
 
+  // Función para reiniciar el formulario.-
+  const confirmarEmpezarNuevo = () => {
+    Alert.alert(
+      'Empezar uno nuevo',
+      'Vas a perder los cambios de este formulario. El presupuesto guardado no se borra.',
+      [
+        { text: 'Seguir editando', style: 'cancel' },
+        { text: 'Empezar de cero', style: 'destructive', onPress: reiniciarFormulario },
+      ]
+    );
+  };
 
   // Función para bloquear el presupuesto si falta algo.-
   const alTocarGenerar = () => {
@@ -191,6 +203,15 @@ export const CrearPresupuesto = ({ inicial }: Props) => {
           <Text style={globalStyles.title}>Nuevo Presupuesto</Text>
           <Text style={globalStyles.subtitle}>Calculá y enviá en pocos pasos</Text>
         </View>
+
+        {presupuestoId !== null && (
+          <View style={styles.aviso}>
+            <Text style={globalStyles.body}>Estás editando un presupuesto ya generado</Text>
+            <Pressable onPress={confirmarEmpezarNuevo} hitSlop={8}>
+              <Text style={globalStyles.linkButtonText}>Empezar uno nuevo</Text>
+            </Pressable>
+          </View>
+        )}
 
         {/* Cargar cliente.- */}
         <View style={globalStyles.card}>
@@ -442,5 +463,12 @@ const styles = StyleSheet.create({
     fontSize: FontSize.md,
     fontWeight: FontWeight.bold,
     color: Colors.primary,
+  },
+  aviso: {
+    borderWidth: 1,
+    borderColor: Colors.primary,
+    borderRadius: 12,
+    padding: Spacing.lg,
+    gap: Spacing.xs,
   },
 });
