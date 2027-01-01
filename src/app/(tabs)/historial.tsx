@@ -8,11 +8,11 @@ import { convertirAString } from "@/utils/convertirAString";
 
 const HistorialScreen = () => {
     const router = useRouter();
-    const { presupuestos } = usePresupuestos();
+    const { presupuestos, editarPresupuesto } = usePresupuestos();
 
     return (
         <View style={globalStyles.screen}>
-            <ScrollView 
+            <ScrollView
                 contentContainerStyle={[globalStyles.screenContent, styles.content]}
                 showsVerticalScrollIndicator={false}
             >
@@ -32,7 +32,10 @@ const HistorialScreen = () => {
                     presupuestos.map((p) => (
                         <Pressable
                             key={p.id}
-                            onPress={() => router.push({ pathname: '/vista-previa', params: { id: p.id}})}
+                            onLongPress={() => {
+                                editarPresupuesto(p.id);
+                                router.navigate('/');
+                            }}
                             style={styles.tarjeta}
                         >
                             <View style={styles.fila}>
@@ -53,33 +56,33 @@ const HistorialScreen = () => {
 }
 
 const styles = StyleSheet.create({
-  content: {
-    gap: Spacing.lg,
-  },
-  barra: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.lg,
-  },
-  tarjeta: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 16,
-    padding: Spacing.lg,
-    gap: Spacing.xs,
-  },
-  fila: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: Spacing.sm,
-  },
-  total: {
-    fontSize: FontSize.xl,
-    fontWeight: FontWeight.bold,
-    color: Colors.primary,
-  },
+    content: {
+        gap: Spacing.lg,
+    },
+    barra: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: Spacing.lg,
+    },
+    tarjeta: {
+        backgroundColor: Colors.surface,
+        borderWidth: 1,
+        borderColor: Colors.border,
+        borderRadius: 16,
+        padding: Spacing.lg,
+        gap: Spacing.xs,
+    },
+    fila: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        gap: Spacing.sm,
+    },
+    total: {
+        fontSize: FontSize.xl,
+        fontWeight: FontWeight.bold,
+        color: Colors.primary,
+    },
 });
 
 export default HistorialScreen;

@@ -11,7 +11,7 @@ import { calculoPorTrabajo, CampoTexto, Complejidad, DatosPorTrabajo } from '@/u
 import { agregarCliente, crearCliente, DatosCliente } from '@/utils/clientes';
 import { convertirAString } from '@/utils/convertirAString';
 import { calculoPorHoras, DatosHoras } from '@/utils/FuncionesPorHoras';
-import { Modo, reemplazarPresupuesto, revisarPresupuesto } from '@/utils/presupuesto';
+import { Modo, Presupuesto, reemplazarPresupuesto, revisarPresupuesto } from '@/utils/presupuesto';
 import { useRouter } from 'expo-router';
 import { CalculoPorHoras } from './CalculoPorHoras';
 import { CalculoPorTrabajo } from './CalculoPorTrabajo';
@@ -22,6 +22,10 @@ import { SegmentedControl } from './SegmentedControl';
 import { usePresupuestos } from '@/context/PresupuestoContext';
 import { useTipoTrabajos } from '@/context/TipoTrabajoContext';
 import { agregarPresupuesto, armarPresupuesto } from '@/utils/presupuesto';
+
+export type Props = {
+  inicial?: Presupuesto;
+};
 
 const ITEMS_INICIALES: ItemExtra[] = [
   { id: '1', nombre: 'Revisiones', valor: '', activo: false, personalizado: false },
@@ -37,14 +41,14 @@ const DATOS_POR_TRABAJO_VACIOS: DatosPorTrabajo = {
   precioBase: '', complejidad: 'simple', costosExtras: '',
 }
 
-
-export const CrearPresupuesto = () => {
+export const CrearPresupuesto = ({ inicial }: Props) => {
   const router = useRouter();
 
   /* 
     ///////////////// CONTEXT /////////////////
  */
 
+  const formulario = inicial?.formulario;
   const { clientes, setClientes } = useClientes();
   const { setPresupuestos } = usePresupuestos();
   const { tipoTrabajos } = useTipoTrabajos();
@@ -58,16 +62,16 @@ export const CrearPresupuesto = () => {
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
 
   // Estados para cambiar los Clientes.-
-  const [clienteId, setClienteId] = useState<string | null>(null);
+  const [clienteId, setClienteId] = useState<string | null>(inicial?.cliente?.id ?? null);
   const [mostrarSelector, setMostrarSelector] = useState(false);
 
-  const [tipoTrabajoId, setTipoTrabajoId] = useState<string | null>(null);
+  const [tipoTrabajoId, setTipoTrabajoId] = useState<string | null>(formulario?.tipoTrabajoId ?? null);
 
   // Estados para calcular el precio por hora.-
-  const [datosHoras, setDatosHoras] = useState<DatosHoras>(DATOS_HORAS_VACIO);
+  const [datosHoras, setDatosHoras] = useState<DatosHoras>(formulario?.datosHoras ?? DATOS_HORAS_VACIO);
 
   // Estado para reemplazar el presupuesto.-
-  const [presupuestoId, setPresupuestoId] = useState<string | null>(null);
+  const [presupuestoId, setPresupuestoId] = useState<string | null>(inicial?.id ?? null);
 
   // El efecto actua cuando cambia 'perfil.tarifaHora', incluye el momento en el que termina de cargarse al abrir la app.-
   useEffect(() => {
@@ -78,16 +82,16 @@ export const CrearPresupuesto = () => {
   }, [perfil.tarifaHora]);
 
   // Estados para calcular el precio por tipo de trabajo.-
-  const [datosPorTrabajo, setDatosPorTrabajo] = useState<DatosPorTrabajo>(DATOS_POR_TRABAJO_VACIOS);
+  const [datosPorTrabajo, setDatosPorTrabajo] = useState<DatosPorTrabajo>(formulario?.datosPorTrabajo ?? DATOS_POR_TRABAJO_VACIOS);
 
   // Estado para que elegir el Modo (horas / trabajo).-
-  const [modo, setModo] = useState<Modo>('horas');
+  const [modo, setModo] = useState<Modo>(inicial?.modo ?? 'horas');
 
   // Estados para la Nota Privada.-
-  const [notaPrivada, setNotaPrivada] = useState('');
+  const [notaPrivada, setNotaPrivada] = useState(inicial?.notaPrivada ?? '');
 
   // Estado para ItemsExtra.-
-  const [items, setItems] = useState<ItemExtra[]>(ITEMS_INICIALES);
+  const [items, setItems] = useState<ItemExtra[]>(formulario?.items ?? ITEMS_INICIALES);
 
   /* 
       ///////////////// FUNCIONES /////////////////
